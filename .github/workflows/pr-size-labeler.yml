@@ -1,0 +1,21 @@
+---
+# GitHub Actions workflow for PR size labeling
+# Automatically labels pull requests based on the number of changed lines
+# https://github.com/CodelyTV/pr-size-labeler
+name: pr-size-labeler
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  pr-size-labeler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+      contents: read
+      issues: write
+    steps:
+      - uses: codelytv/pr-size-labeler@19c335e7695ba922de938806dd129f0a9b992644 # v1.12.0

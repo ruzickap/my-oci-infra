@@ -1,0 +1,85 @@
+# ============================================================================
+# MegaLinter Configuration
+# ============================================================================
+# This file configures MegaLinter, a comprehensive code analysis tool
+# See all available variables at https://megalinter.io/latest/configuration/
+# and in individual linters documentation
+
+# keep-sorted start newline_separated=yes
+# Allow zizmor (GitHub Actions security scanner) to access GitHub token
+ACTION_ZIZMOR_UNSECURED_ENV_VARIABLES:
+  - GITHUB_TOKEN
+
+# ShellCheck configuration - exclude SC2317 (unreachable command warning)
+BASH_SHELLCHECK_ARGUMENTS: --exclude=SC2317
+
+# shfmt (shell formatter) configuration for consistent shell script formatting
+# --case-indent: indent case statements
+# --indent 2: use 2 spaces for indentation
+# --space-redirects: add space before redirection operators
+BASH_SHFMT_ARGUMENTS: --case-indent --indent 2 --space-redirects
+
+# Disable linters
+DISABLE_LINTERS:
+  - SPELL_CSPELL # Spell checking disabled - prone to false positives
+  - TYPESCRIPT_STANDARD # Prettier is used instead (TYPESCRIPT_DEFAULT_STYLE does not disable it)
+
+# Fail the build if a required linter is missing from the Docker flavor
+FAIL_IF_MISSING_LINTER_IN_FLAVOR: true
+
+# Exclude CHANGELOG.md and gh-aw generated files (.lock.yml, actions-lock.json) from all linting
+FILTER_REGEX_EXCLUDE: (CHANGELOG\.md|\.lock\.yml$|\.github/aw/actions-lock\.json)
+
+# Allow formatters to report errors
+FORMATTERS_DISABLE_ERRORS: false
+
+# Use Prettier for JavaScript formatting instead of standard (also disables JAVASCRIPT_STANDARD)
+JAVASCRIPT_DEFAULT_STYLE: prettier
+
+# Allow comments in JSON files
+JSON_JSONLINT_ARGUMENTS: --comments
+
+# Exclude devcontainer.json from JSON linting (VS Code extension format)
+JSON_JSONLINT_FILTER_REGEX_EXCLUDE: .devcontainer/devcontainer.json
+
+# Use rumdl as the default Markdown style (faster Rust-based alternative)
+MARKDOWN_DEFAULT_STYLE: rumdl
+
+# Exclude CHANGELOG.md from rumdl (auto-generated, may have formatting issues)
+MARKDOWN_RUMDL_FILTER_REGEX_EXCLUDE: CHANGELOG\.md
+
+# Disable the MegaLinter ASCII art graphic in output
+PRINT_ALPACA: false
+
+# Use ruff as the default Python style (faster Rust-based alternative)
+PYTHON_DEFAULT_STYLE: ruff
+
+# Don't create a report output folder (using CI artifacts instead)
+REPORT_OUTPUT_FOLDER: none
+
+# Checkov (Infrastructure as Code security scanner) - quiet output
+REPOSITORY_CHECKOV_ARGUMENTS: --quiet
+
+# DevSkim (security pattern scanner) configuration
+# --ignore-rule-ids DS162092,DS137138: ignore specific rules:
+#   - DS162092: "Do not leave debug code in production"
+#   - DS137138: "Insecure URL" (for HTTP links that are intentional)
+REPOSITORY_DEVSKIM_ARGUMENTS: --ignore-rule-ids DS162092,DS137138
+
+# Kingfisher (secret scanner) - exclude .git directory to avoid false positives on Git metadata files (e.g., refs that match token patterns)
+REPOSITORY_KINGFISHER_ARGUMENTS: --exclude .git
+
+# Trivy (vulnerability scanner) - only check HIGH and CRITICAL severity
+REPOSITORY_TRIVY_ARGUMENTS: --severity HIGH,CRITICAL --ignore-unfixed
+
+# Allow lychee (link checker) to access GitHub token for API rate limits
+SPELL_LYCHEE_UNSECURED_ENV_VARIABLES:
+  - GITHUB_TOKEN
+
+# Allow tflint (Terraform linter) to access GitHub token for plugin downloads
+TERRAFORM_TFLINT_UNSECURED_ENV_VARIABLES:
+  - GITHUB_TOKEN
+
+# Use Prettier for TypeScript formatting instead of standard
+TYPESCRIPT_DEFAULT_STYLE: prettier
+# keep-sorted end
