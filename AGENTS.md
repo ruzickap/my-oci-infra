@@ -12,9 +12,10 @@ wrong.
 - There is **no IaC code yet**. The repo only holds README, LICENSE and the
   shared CI/lint scaffolding. No build, test, `mise.toml` or pre-commit
   config exists, so do not invent commands for them.
-- The only check is MegaLinter in CI (`.github/workflows/mega-linter.yml`).
-  It runs on pushes to non-`main` branches and skips `chore/renovate/*` and
-  `release-please--*` branches.
+- CI runs MegaLinter (`.github/workflows/mega-linter.yml`) on pushes to
+  non-`main` branches and skips `chore/renovate/*` and `release-please--*`
+  branches. PRs also run commit-check (PR title, commits, branch name) and
+  CodeQL.
 
 ## Most files here are managed elsewhere
 
