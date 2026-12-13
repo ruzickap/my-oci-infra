@@ -58,9 +58,7 @@ provider "oci" {
   user_ocid    = local.oci_user_ocid
 }
 
-################################################################################
 # Always Free guard - the plan fails before anything billable is created
-################################################################################
 
 # tflint-ignore: terraform_unused_declarations
 data "oci_identity_region_subscriptions" "this" {
@@ -113,9 +111,7 @@ data "oci_core_images" "ubuntu" {
   sort_order               = "DESC"
 }
 
-################################################################################
 # Network - VCN with a public subnet (Always Free: max. 2 VCNs, no NAT / service gateway)
-################################################################################
 
 # VCN, internet gateway + route table, public subnet. The default security list (lockdown_default_seclist = false)
 # allows SSH (22) and ICMP "fragmentation needed" from anywhere and all egress
@@ -147,9 +143,7 @@ module "vcn" {
   }
 }
 
-################################################################################
 # VM - Ubuntu 26.04, Ampere A1 (all of the Always Free compute and block storage)
-################################################################################
 
 locals {
   availability_domain = data.oci_identity_availability_domains.this.availability_domains[0].name
@@ -214,9 +208,7 @@ resource "oci_core_instance" "this" {
   }
 }
 
-################################################################################
 # Data volume - /data, survives the VM (replacement, rebuild)
-################################################################################
 
 resource "oci_core_volume" "data" {
   # checkov:skip=CKV_OCI_2:Backups come from the custom policy oci_core_volume_backup_policy.data (assignment below)
@@ -266,9 +258,7 @@ resource "oci_core_volume_backup_policy_assignment" "data" {
   policy_id = oci_core_volume_backup_policy.data.id
 }
 
-################################################################################
 # Monitoring - e-mail alarms (Always Free: 50 alarms, 1,000 e-mail notifications per month)
-################################################################################
 
 resource "oci_ons_notification_topic" "alerts" {
   compartment_id = local.oci_tenancy_ocid
@@ -376,10 +366,8 @@ locals {
   }
 }
 
-################################################################################
 # APM Availability Monitoring - is SSH reachable from the internet?
 # Always Free: 1 APM domain, 10 monitor runs per hour (this monitor: 6 per hour)
-################################################################################
 
 locals {
   # Seconds between the SSH checks - max. 10 Always Free monitor runs per hour (guarded)
@@ -451,10 +439,8 @@ resource "oci_monitoring_alarm" "vm" {
   freeform_tags         = local.tags
 }
 
-################################################################################
 # VCN Flow Logs - accepted / rejected traffic of the public subnet
 # Always Free tenancies: max. 10 GB of logs per month shared by all OCI Logging logs
-################################################################################
 
 resource "oci_logging_log_group" "this" {
   compartment_id = local.oci_tenancy_ocid
