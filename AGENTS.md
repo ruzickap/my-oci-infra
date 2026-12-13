@@ -79,18 +79,16 @@ The repo, its settings and topics are managed by OpenTofu in
 - Repo-specific workflows can be added here. Only
   files that also exist in `my-defaults/` are overwritten.
 
-## Gotcha: adding `.tf` files breaks MegaLinter
+## MegaLinter flavor
 
-- This repo uses the default `documentation` MegaLinter flavor. That flavor
-  has **no Terraform linters** (no `tflint`, `terraform-fmt` or
-  `terraform-validate`).
-- `.mega-linter.yml` sets `FAIL_IF_MISSING_LINTER_IN_FLAVOR: true`, so the
-  first `.tf` file makes MegaLinter fail, not skip.
-- Fix it in `my-git-projects` by adding a case with
-  `megalinter_flavor terraform` (or `all` or `cupcake`). Editing
-  `uses: oxsecurity/megalinter/flavors/...` here gets reverted.
-- Until that is done, the template's "Terraform must pass tflint" rule is not
-  actually enforced in CI. Checkov and Trivy (repository scanners) do run.
+- This repo uses the full MegaLinter image (`all` flavor), set by the
+  `ruzickap/my-oci-infra)` case (`megalinter_flavor all`) in
+  `my-git-projects/multi-gitter/multi-gitter-run-script.sh`. The default
+  `documentation` flavor has no Terraform linters, and
+  `FAIL_IF_MISSING_LINTER_IN_FLAVOR: true` in `.mega-linter.yml` makes
+  MegaLinter fail on `.tf` files.
+- Change the flavor only in `my-git-projects` - editing
+  `uses: oxsecurity/megalinter...` here gets reverted by multi-gitter.
 
 ## Conventions to follow when adding Terraform code
 
