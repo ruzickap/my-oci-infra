@@ -159,7 +159,7 @@ health (`oci_compute_infrastructure_health`) and APM
 | `vm-load-high`             | WARNING  | load average > 2x OCPUs (4) for 15 minutes - incl. I/O waits                       |
 | `vm-boot-io-throttled`     | WARNING  | boot volume I/O throttled (performance limit) for 15 minutes                       |
 | `vm-data-io-throttled`     | WARNING  | data volume (`/data`) I/O throttled (performance limit) for 15 minutes             |
-| `vm-egress-high`           | WARNING  | > 12.5 GB sent per hour for 6 hours (300 GB/day) - 10 TB/month free egress at risk |
+| `vm-egress-high`           | WARNING  | > 12.5 GB sent per hour for 2 hours (300 GB/day) - 10 TB/month free egress at risk |
 | `vm-conntrack-high`        | WARNING  | VNIC connection tracking table > 80 % full for 5 minutes (new connections dropped) |
 | `vm-maintenance-scheduled` | INFO     | OCI scheduled an infrastructure maintenance of the instance                        |
 

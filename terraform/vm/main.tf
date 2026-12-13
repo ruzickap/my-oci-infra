@@ -348,13 +348,13 @@ locals {
       body      = "Data volume (/data) I/O of the vm instance is throttled for 15 minutes (volume performance limit reached)"
     }
     # Outbound traffic: 10 TB per month are free - 12.5 GB per hour (300 GB per day) keeps a month below 9.3 TB
-    # Alarm intervals are max. 1h, so the pace has to last 6 hours
+    # Alarm intervals and pending durations are max. 1h, so the pace has to last 2 hours
     vm-egress-high = {
       namespace = "oci_vcn"
       severity  = "WARNING"
       query     = "VnicToNetworkBytes[1h]{resourceId = \"${data.oci_core_vnic_attachments.vm.vnic_attachments[0].vnic_id}\"}.sum() > ${12.5 * 1000 * 1000 * 1000}"
-      pending   = "PT6H"
-      body      = "The vm instance sends more than 12.5 GB per hour for 6 hours - at this pace (300 GB per day) the 10 TB per month of free outbound traffic would run out"
+      pending   = "PT1H"
+      body      = "The vm instance sends more than 12.5 GB per hour for 2 hours - at this pace (300 GB per day) the 10 TB per month of free outbound traffic would run out"
     }
     # A full connection tracking table drops new connections (e.g. during a scan / flood) - OCI landing zone default
     vm-conntrack-high = {
@@ -365,10 +365,11 @@ locals {
       body      = "The connection tracking table of the vm instance VNIC is more than 80 % full - new connections may be dropped"
     }
     # All SSH checks (APM network monitor, every 10 minutes) of 2 consecutive windows failed
+    # The resource id is "monitors/<monitor OCID>/apmDomainId/<domain OCID>" - the metric needs the monitor OCID
     vm-ssh-down = {
       namespace = "oracle_apm_synthetics"
       severity  = "CRITICAL"
-      query     = "Availability[10m]{MonitorId = \"${oci_apm_synthetics_monitor.ssh.id}\"}.max() < 1"
+      query     = "Availability[10m]{MonitorId = \"${split("/", oci_apm_synthetics_monitor.ssh.id)[1]}\"}.max() < 1"
       pending   = "PT20M"
       body      = "SSH (TCP 22) of the vm instance is not reachable from the internet (APM vantage point ${local.apm_vantage_point})"
     }
