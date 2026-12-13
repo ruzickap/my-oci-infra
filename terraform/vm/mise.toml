@@ -1,0 +1,29 @@
+[tools]
+terraform = "1.17.3"
+fnox = "1.51.0"
+
+# fnox (fnox.toml) injects the OCI API key from AWS SSM Parameter Store (my-aws profile)
+# raw = true: connect stdin, so terraform can ask for confirmation (apply / destroy / init migrations)
+[tasks.init]
+raw = true
+description = "Run terraform init with secrets from fnox"
+run = "fnox exec -- terraform init"
+
+[tasks.plan]
+description = "Run terraform plan with secrets from fnox"
+run = "fnox exec -- terraform plan"
+
+[tasks.apply]
+raw = true
+description = "Run terraform apply with secrets from fnox"
+run = "fnox exec -- terraform apply"
+
+[tasks.destroy]
+raw = true
+description = "Run terraform destroy with secrets from fnox"
+run = "fnox exec -- terraform destroy"
+
+[tasks.terraform]
+raw = true
+description = "Run any terraform command with secrets from fnox (mise run terraform output)"
+run = "fnox exec -- terraform"

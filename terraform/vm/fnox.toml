@@ -1,0 +1,8 @@
+[providers]
+ps = { type = "aws-ps", profile = "my-aws", region = "eu-central-1" }
+
+# The same OCI API key: OCI_PRIVATE_KEY for the oci provider, OCI_private_key for the Terraform "oci" backend
+# (the backend reads OCI_<attribute> case-sensitively)
+[secrets]
+OCI_PRIVATE_KEY = { provider = "ps", value = "/account/oci/ruzickap/api-key/oci_private_key", if_missing = "error" }
+OCI_private_key = { provider = "ps", value = "/account/oci/ruzickap/api-key/oci_private_key", if_missing = "error" }
