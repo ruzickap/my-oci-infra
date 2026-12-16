@@ -145,13 +145,22 @@ module "vcn" {
 
 # VM - Ubuntu 26.04, Ampere A1 (all of the Always Free compute and block storage)
 
-locals {
-  availability_domain = data.oci_identity_availability_domains.this.availability_domains[0].name
+# `mise run apply-retry` tries all ADs (-var). Used only for a new VM (ignore_changes) - set the default to the
+# AD of the VM, so -replace=oci_core_instance.this keeps it in the AD of the data volume
+variable "availability_domain" {
+  description = "Availability domain (1-3) of the VM and the data volume"
+  type        = number
+  default     = 1
+
+  validation {
+    condition     = contains([1, 2, 3], var.availability_domain)
+    error_message = "The availability domain must be 1, 2 or 3"
+  }
 }
 
 resource "oci_core_instance" "this" {
   compartment_id      = local.oci_tenancy_ocid
-  availability_domain = local.availability_domain
+  availability_domain = data.oci_identity_availability_domains.this.availability_domains[var.availability_domain - 1].name
   display_name        = "vm"
   shape               = local.vm_shape.shape
   freeform_tags       = local.tags
@@ -204,7 +213,8 @@ resource "oci_core_instance" "this" {
   lifecycle {
     # A newer Ubuntu image or a cloud-init.sh change must not replace the VM - the old one is destroyed first and
     # the new one may fail with "Out of host capacity". Replace on purpose: -replace=oci_core_instance.this
-    ignore_changes = [source_details[0].source_id, metadata["user_data"]]
+    # A different var.availability_domain (apply-retry) must not move an existing VM either
+    ignore_changes = [availability_domain, source_details[0].source_id, metadata["user_data"]]
   }
 }
 
@@ -213,8 +223,9 @@ resource "oci_core_instance" "this" {
 resource "oci_core_volume" "data" {
   # checkov:skip=CKV_OCI_2:Backups come from the custom policy oci_core_volume_backup_policy.data (assignment below)
   # checkov:skip=CKV_OCI_3:Personal account - Oracle-managed encryption key is sufficient, Vault key not needed
-  compartment_id      = local.oci_tenancy_ocid
-  availability_domain = local.availability_domain
+  compartment_id = local.oci_tenancy_ocid
+  # The AD of the VM - created only after the VM got Ampere A1 capacity, a failed launch leaves no volume
+  availability_domain = oci_core_instance.this.availability_domain
   display_name        = "vm-data"
   size_in_gbs         = local.vm_shape.data_volume_size
   freeform_tags       = local.tags
