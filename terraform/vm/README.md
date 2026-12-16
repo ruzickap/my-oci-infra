@@ -103,13 +103,14 @@ mise run terraform output
 ```
 
 If the apply fails with `Out of host capacity`, there is no free Ampere A1
-capacity at the moment. `mise run apply-retry` retries the apply in
-availability domains 1, 2 and 3 until the VM is created. The data volume is
-created after the VM, in its availability domain. An existing VM never moves
-to another availability domain (`ignore_changes`). Set the default of
-`variable "availability_domain"` (`main.tf`) to the availability domain it
-prints - a later `-replace=oci_core_instance.this` creates the VM there,
-next to the data volume.
+capacity at the moment. `mise run apply-retry` launches only the VM
+(`-target`) in availability domains 1, 2 and 3 until it works, then applies
+everything else (the data volume in the availability domain of the VM). It
+retries only when all errors are `Out of host capacity`. An existing VM or
+data volume never moves to another availability domain (`ignore_changes`).
+Set the default of `variable "availability_domain"` (`main.tf`) to the
+availability domain it prints - a later `-replace=oci_core_instance.this`
+creates the VM there, next to the data volume.
 
 `mise run destroy` fails on the data volume (`prevent_destroy`). Destroy
 everything except the data, or delete the data on purpose:

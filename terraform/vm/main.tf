@@ -158,9 +158,13 @@ variable "availability_domain" {
   }
 }
 
+locals {
+  availability_domain = data.oci_identity_availability_domains.this.availability_domains[var.availability_domain - 1].name
+}
+
 resource "oci_core_instance" "this" {
   compartment_id      = local.oci_tenancy_ocid
-  availability_domain = data.oci_identity_availability_domains.this.availability_domains[var.availability_domain - 1].name
+  availability_domain = local.availability_domain
   display_name        = "vm"
   shape               = local.vm_shape.shape
   freeform_tags       = local.tags
@@ -224,8 +228,8 @@ resource "oci_core_volume" "data" {
   # checkov:skip=CKV_OCI_2:Backups come from the custom policy oci_core_volume_backup_policy.data (assignment below)
   # checkov:skip=CKV_OCI_3:Personal account - Oracle-managed encryption key is sufficient, Vault key not needed
   compartment_id = local.oci_tenancy_ocid
-  # The AD of the VM - created only after the VM got Ampere A1 capacity, a failed launch leaves no volume
-  availability_domain = oci_core_instance.this.availability_domain
+  # No reference to the VM - "destroy -target=oci_core_instance.this" must not include the volume
+  availability_domain = local.availability_domain
   display_name        = "vm-data"
   size_in_gbs         = local.vm_shape.data_volume_size
   freeform_tags       = local.tags
@@ -233,6 +237,8 @@ resource "oci_core_volume" "data" {
   lifecycle {
     # The data must survive "terraform destroy" - remove this line to delete the volume on purpose
     prevent_destroy = true
+    # Like the VM - another var.availability_domain must not replace the existing volume
+    ignore_changes = [availability_domain]
   }
 }
 
@@ -479,6 +485,11 @@ resource "oci_logging_log" "vcn_flow_logs" {
       category    = "all"
     }
   }
+}
+
+output "availability_domain" {
+  description = "Availability domain (1-3) of the VM - the default of var.availability_domain"
+  value       = index(data.oci_identity_availability_domains.this.availability_domains[*].name, oci_core_instance.this.availability_domain) + 1
 }
 
 output "public_ip" {

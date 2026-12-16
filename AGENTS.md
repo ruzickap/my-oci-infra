@@ -53,7 +53,9 @@ wrong.
   `scripts/cloud-init.sh` change or another `-var availability_domain`
   (`mise run apply-retry`) must not replace the VM unexpectedly (Terraform
   destroys it first, the new one may hit `Out of host capacity`). The data
-  volume takes the AD of the VM. Replace on purpose with
+  volume ignores `availability_domain` too and must not reference the VM
+  (`destroy -target=oci_core_instance.this` would include it). Replace on
+  purpose with
   `-replace=oci_core_instance.this` (`/data` stays).
 - CI runs MegaLinter (`.github/workflows/mega-linter.yml`) on pushes to
   non-`main` branches and skips `chore/renovate/*` and `release-please--*`
