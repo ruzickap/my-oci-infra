@@ -48,10 +48,14 @@ wrong.
   `data_backup_retention_weeks` (max. 4 - guarded) = max. 5 backups, the
   Always Free limit. Do not use Oracle bronze / silver / gold policies or add
   boot volume backups - both exceed the 5 free backups.
-- `ignore_changes = [source_details[0].source_id, metadata["user_data"]]` on
-  the VM is intentional - a newer image or a `scripts/cloud-init.sh` change
-  must not replace the VM unexpectedly (Terraform destroys it first, the new
-  one may hit `Out of host capacity`). Replace on purpose with
+- `ignore_changes = [availability_domain, source_details[0].source_id,
+  metadata["user_data"]]` on the VM is intentional - a newer image, a
+  `scripts/cloud-init.sh` change or another `-var availability_domain`
+  (`mise run apply-retry`) must not replace the VM unexpectedly (Terraform
+  destroys it first, the new one may hit `Out of host capacity`). The data
+  volume ignores `availability_domain` too and must not reference the VM
+  (`destroy -target=oci_core_instance.this` would include it). Replace on
+  purpose with
   `-replace=oci_core_instance.this` (`/data` stays).
 - CI runs MegaLinter (`.github/workflows/mega-linter.yml`) on pushes to
   non-`main` branches and skips `chore/renovate/*` and `release-please--*`
