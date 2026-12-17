@@ -1,6 +1,6 @@
 [tools]
 terraform = "1.17.3"
-fnox = "1.51.0"
+fnox = "1.52.0"
 
 # fnox (fnox.toml) injects the OCI API key from AWS SSM Parameter Store (my-aws profile)
 # raw = true: connect stdin, so terraform can ask for confirmation (apply / destroy / init migrations)
